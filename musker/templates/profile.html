@@ -1,194 +1,187 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block content %}
+{% extends 'base.html' %} {% block content %}
 
-{% if profile %}
+<div class="container mt-5">
+  {% if user.is_authenticated %}
+  <div class="card shadow-lg border-0 rounded-4 p-4">
+    <div class="row align-items-center">
+      <!-- Profile Image or Avatar -->
+      <div class="col-md-3 text-center">
+        {% if page_user.profile.profile_image %}
+        <img
+          src="{{ page_user.profile.profile_image.url }}"
+          alt="Profile Picture"
+          class="img-fluid rounded-circle mb-3 border border-3"
+          style="max-height: 150px"
+        />
+        {% else %}
+        <div class="avatar-circle mb-3">
+          <span class="initials"
+            >{{ page_user.username|slice:":1"|upper }}</span
+          >
+        </div>
+        {% endif %}
+      </div>
 
-	<div class="container text-center">
-		<div class="row">
-			<div class="col-8">
-				<h1>{{ profile.user.username }}'s Profile</h1>
-				<br/>
-				{% if meeps %}
-					{% for meep in meeps %}
+      <!-- User Info -->
+      <div class="col-md-9">
+        <h3 class="fw-bold">{{ page_user.username }}</h3>
+        <p class="text-muted mb-1">{{ page_user.email }}</p>
+        <p class="mt-2">
+          {{ page_user.profile.profile_bio|default:"No bio available." }}
+        </p>
 
-			<div class="alert alert-dark" role="alert">
-	<div class="container">
-		<div class="row">
-			<div class="col-1">
-				{% if profile.profile_image %}
-				<img src="{{ profile.profile_image.url }}" width=50 height=50 class="rounded-circle" alt="{{ profile.user.username }}">
-
-				{% else %}
-				<img src="{% static 'images/default_profile_pic.png' %}" width=50 height=50 class="rounded-circle" alt="{{ profile.user.username }}">	
-				{% endif %}
-
-
-			</div>
-
-			<div class="col-11">
-						  {{ meep.body }}<br/>
-			  				<small class="text-muted">
-			  					({{ meep.created_at}}) By 
-			  					@{{ meep.user.username }}
-			  		- {{ meep.number_of_likes }} Likes -
-			  		
-			  		{% if user in meep.likes.all %}
-				  	  <a href="{% url 'meep_like' meep.id %}"><i class="fa-solid fa-heart" style='color:red'></i></a>
-				  	{% else %}
-				  		<a href="{% url 'meep_like' meep.id %}"><i class="fa fa-heart-o" style="color:red"></i></a>
-				  	{% endif %}
-
-				  	&nbsp;&nbsp;
-<a href="{% url 'meep_show' meep.id %}"><i class="fa-solid fa-share" style="color:gray"></i></a>
-		  	
-
-{% if request.user.username == profile.user.username %}
-		  	&nbsp;&nbsp;
-<a href="{% url 'delete_meep' meep.id %}"><i class="fa fa-trash" style="color:gray"></i></a>
-		&nbsp;&nbsp;
-<a href="{% url 'edit_meep' meep.id %}"><i class="fa fa-edit" style="color:gray"></i></a>
-{% endif %}
-				  	
-
-
-			  				</small>
-						</div><br/><br/>
-			</div>
-		</div>
-	</div>
-
-					{% endfor %}
-				{% endif %}
-			</div>
-
-			<div class="col-4">
-				<br/><br/><br/>
-
-				{% if profile.profile_image %}
-				<img src="{{ profile.profile_image.url }}" class="rounded-circle">
-				<br/><br/>
-				{% endif %}
-
-				{% if profile.homepage_link %}
-	<a href="{{ profile.homepage_link }}" target="new">
-				<i class="fa-solid fa-link" style="color:gray"></i></a>
-				{% endif %}
-				&nbsp;&nbsp;
-				{% if profile.facebook_link %}
-	<a href="{{ profile.facebook_link }}" target="new">
-		<i class="fa-brands fa-facebook-f" style="color:gray"></i></a>
-				{% endif %}
-				&nbsp;&nbsp;
-				{% if profile.instagram_link %}
-	<a href="{{ profile.instagram_link }}" target="new">
-		<i class="fa-brands fa-instagram" style="color:gray"></i></a>
-				{% endif %}
-				&nbsp;&nbsp;
-				{% if profile.linkedin_link %}
-	<a href="{{ profile.linkedin_link }}" target="new">
-		<i class="fa-brands fa-linkedin-in" style="color:gray"></i></a>
-				{% endif %}
-<br/><br/>
-
-{% if profile.profile_bio %}
-	<p align="justify">
-		{{profile.profile_bio }}
-	</p>
-{% endif %}
-
-
-<br/><br/>
-				<div class="card">
-  <h5 class="card-header">Follows</h5>
-  <div class="card-body">
-    
-    <p class="card-text">
-    		{% for following in profile.follows.all %}
-				<a href="{% url 'profile' following.user.id %}">@{{ following }}</a> 
-	<a href="{% url 'unfollow' following.user.id %}">
-	<i class="fa fa-user-minus small" style="color:gray"></i>
-</a>
-<br/>
-
-			{% endfor %}
-
-    </p>
-    
+        <!-- Social Links -->
+        <div class="social-links mt-3">
+          {% if page_user.profile.homepage_link %}
+          <a
+            href="{{ page_user.profile.homepage_link }}"
+            class="btn btn-outline-dark btn-sm me-2"
+            target="_blank"
+          >
+            <i class="fa-solid fa-globe"></i> Website
+          </a>
+          {% endif %} {% if page_user.profile.facebook_link %}
+          <a
+            href="{{ page_user.profile.facebook_link }}"
+            class="btn btn-outline-primary btn-sm me-2"
+            target="_blank"
+          >
+            <i class="fa-brands fa-facebook"></i> Facebook
+          </a>
+          {% endif %} {% if page_user.profile.instagram_link %}
+          <a
+            href="{{ page_user.profile.instagram_link }}"
+            class="btn btn-outline-danger btn-sm me-2"
+            target="_blank"
+          >
+            <i class="fa-brands fa-instagram"></i> Instagram
+          </a>
+          {% endif %} {% if page_user.profile.linkedin_link %}
+          <a
+            href="{{ page_user.profile.linkedin_link }}"
+            class="btn btn-outline-info btn-sm"
+            target="_blank"
+          >
+            <i class="fa-brands fa-linkedin"></i> LinkedIn
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="card-footer text-end">
-    <a href="{% url 'follows' profile.user.id %}"
-    class="btn btn-sm btn-outline-secondary">See All...</a>
+
+  <!-- Profile Update Form -->
+  {% if request.user == page_user %}
+  <div class="card mt-4 shadow-sm rounded-4 p-4">
+    <h5 class="mb-4 fw-semibold text-primary">Update Your Profile</h5>
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Full Name</label>
+          <input
+            type="text"
+            name="full_name"
+            class="form-control"
+            value="{{ page_user.profile.full_name|default:'' }}"
+          />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Location</label>
+          <input
+            type="text"
+            name="location"
+            class="form-control"
+            value="{{ page_user.profile.location|default:'' }}"
+          />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Bio</label>
+          <textarea name="bio" class="form-control" rows="3">
+{{ page_user.profile.profile_bio|default:'' }}</textarea
+          >
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Facebook</label>
+          <input
+            type="url"
+            name="facebook_link"
+            class="form-control"
+            value="{{ page_user.profile.facebook_link|default:'' }}"
+          />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Instagram</label>
+          <input
+            type="url"
+            name="instagram_link"
+            class="form-control"
+            value="{{ page_user.profile.instagram_link|default:'' }}"
+          />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">LinkedIn</label>
+          <input
+            type="url"
+            name="linkedin_link"
+            class="form-control"
+            value="{{ page_user.profile.linkedin_link|default:'' }}"
+          />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Personal Website</label>
+          <input
+            type="url"
+            name="homepage_link"
+            class="form-control"
+            value="{{ page_user.profile.homepage_link|default:'' }}"
+          />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Profile Image</label>
+          <input type="file" name="profile_image" class="form-control" />
+        </div>
+      </div>
+      <button class="btn btn-primary mt-4" type="submit">Save Changes</button>
+    </form>
   </div>
+  {% endif %} {% else %}
+  <div class="alert alert-warning text-center shadow-sm mt-5">
+    You must be logged in to view this profile.
+  </div>
+  {% endif %}
 </div>
-			
-			
 
-			<br/><br/>
+<!-- Styles -->
+<style>
+  .avatar-circle {
+    width: 150px;
+    height: 150px;
+    background-color: #6c757d;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 0 auto;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
 
-			<div class="card">
-  <h5 class="card-header">Followed By</h5>
-  <div class="card-body">
-    
-    <p class="card-text">
-    	{% for following in profile.followed_by.all|slice:3 %}
-				<a href="{% url 'profile' following.user.id %}">@{{ following }}</a>&nbsp;&nbsp;
+  .social-links a {
+    transition: all 0.2s ease-in-out;
+  }
 
-				{% if following in profile.follows.all %}
-				 <a href="{% url 'unfollow' following.user.id %}">
-	<i class="fa fa-user-minus small" style="color:gray"></i>
-</a>
-				 {% else %}
-				 <a href="{% url 'follow' following.user.id %}">
-	<i class="fa fa-user-plus small" style="color:gray"></i>
-</a>
-				 {% endif %}
+  .social-links a:hover {
+    transform: scale(1.05);
+  }
 
-
-				<br/>
-			{% endfor %}
-			<br/>
-			 
-
-			
-
-    </p>
-    
-  </div>
-  <div class="card-footer text-end">
-    <a href="{% url 'followers' profile.user.id %}"
-    class="btn btn-sm btn-outline-secondary">See All...</a>
-  </div>
-</div>
-<br/>
-
-<form method=POST>
-{% csrf_token %}
-{% if profile in user.profile.follows.all %}
- 	<button class="btn btn-outline-danger" name="follow" value="unfollow" type="submit">
- 		Unfollow @{{ profile.user.username|lower}}
- 	</button>
-
-{% else %}
-	<button class="btn btn-outline-success" name="follow" value="follow" type="submit">
- 		Follow @{{ profile.user.username|lower}}
- 	</button>
-
-{% endif %}
-
-</form>
-<br/>
-	
-	<!-- Check For Correct User -->
-	{% if request.user.id == profile.user.id %}
-		<a href="{% url 'update_user' %}" class="btn btn-outline-secondary">Update Profile</a>
-	{% endif %}
-			</div>
-		</div>
-	</div>
-{% endif %}
+  label.form-label {
+    font-weight: 500;
+    color: #333;
+  }
+</style>
 
 {% endblock %}
-
-
-

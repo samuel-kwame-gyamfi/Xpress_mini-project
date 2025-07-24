@@ -1,19 +1,53 @@
-{% extends 'base.html' %}
-
+{% extends 'base.html' %} {% block title %}Join Musker | Register{% endblock %}
 {% block content %}
+<div
+  class="d-flex justify-content-center align-items-center"
+  style="min-height: 80vh"
+>
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-lg p-4 rounded-4 border-0">
+      <h2 class="text-center mb-4 fw-bold text-primary">
+        Create Your Xpress Account
+      </h2>
 
-<div class="col-md-6 offset-md-3">
-<h1>Register</h1>
-<br/>
+      <form method="POST" action="" novalidate>
+        {% csrf_token %} {% for field in form %}
+        <div class="mb-3">
+          <label for="{{ field.id_for_label }}" class="form-label"
+            >{{ field.label }}</label
+          >
+          <div class="input-group">
+            <span class="input-group-text">
+              {% if "password" in field.name %}
+              <i class="fas fa-lock"></i>
+              {% elif "email" in field.name %}
+              <i class="fas fa-envelope"></i>
+              {% elif "username" in field.name %}
+              <i class="fas fa-user"></i>
+              {% else %}
+              <i class="fas fa-circle"></i>
+              {% endif %}
+            </span>
+            {{ field }}
+          </div>
+          {% if field.errors %}
+          <div class="form-text text-danger">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
 
-<form method="POST" action="">
-	{% csrf_token %}
-	{{ form.as_p }}
-	<br/>
-  	<button type="submit" class="btn btn-secondary">Register</button>
-</form>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary fw-semibold">
+            <i class="fas fa-user-plus me-1"></i> Sign Up
+          </button>
+        </div>
+      </form>
 
+      <div class="text-center mt-3 text-muted">
+        Already have an account?
+        <a href="{% url 'login' %}" class="text-decoration-none">Log in</a>
+      </div>
+    </div>
+  </div>
 </div>
-
-
 {% endblock %}
