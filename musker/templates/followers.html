@@ -1,55 +1,484 @@
-{% extends 'base.html' %}
-{% load static %}
+{% extends 'base.html' %} {% load static %} {% block content %}
+<div class="container-fluid py-4">
+  <!-- Header with Search and Filter -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+          <h2 class="mb-1 text-primary">
+            <i class="fa fa-heart me-2"></i>
+            {{ request.user.username }}'s Followers
+            <span class="badge bg-primary ms-2">{{ profiles.followed_by.all.count }}</span>
+          </h2>
+          <p class="text-muted mb-0">
+            {% if profiles.followed_by.all %} Manage your {{
+            profiles.followed_by.all.count }} follower{{
+            profiles.followed_by.all.count|pluralize }} {% else %} No followers
+            yet - start engaging to grow your community! {% endif %}
+          </p>
+        </div>
 
-{% block content %}
-	<h1>{{ request.user.username }}'s Followers</h1>
-<br/>
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-outline-secondary btn-sm" onclick="toggleView()" id="viewToggle">
+            <i class="fa fa-th-large me-1"></i>
+            Grid View
+          </button>
+          <a href="{% url 'follows' request.user.username %}" class="btn btn-outline-info btn-sm">
+            <i class="fa fa-users me-1"></i>
+            Following ({{ profiles.follows.all.count }})
+          </a>
+          <a href="{% url 'profile_list' %}" class="btn btn-primary btn-sm">
+            <i class="fa fa-search me-1"></i>
+            Find Users
+          </a>
+        </div>
+      </div>
 
-{% if profiles %}
-
-	{% for profile in profiles.followed_by.all %}
-
-		<div class="card mb-3" style="max-width: 540px;">
-  <div class="row g-0">
-    <div class="col-md-4">
-      {% if profile.profile_image %}
-      <img src="{{ profile.profile_image.url }}" width=200 height=200 class="img-fluid rounded-start" alt="{{profile.user.username}}">
-      {% else %}
-
-      <img src="{% static 'images/default_profile_pic.png' %}" class="img-fluid rounded-start" alt="Profile Image">
-
+      <!-- Search and Filter Bar -->
+      {% if profiles.followed_by.all %}
+      <div class="row mt-3">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="fa fa-search"></i>
+            </span>
+            <input type="text" class="form-control" id="searchFollowers"
+              placeholder="Search followers by username..." />
+          </div>
+        </div>
+        <div class="col-md-6">
+          <select class="form-select" id="filterFollowers">
+            <option value="all">All Followers</option>
+            <option value="mutual">Mutual Follows</option>
+            <option value="following-you">Following You Only</option>
+            <option value="recent">Recently Followed</option>
+          </select>
+        </div>
+      </div>
       {% endif %}
 
-      
+      <hr class="mt-3" />
     </div>
-    <div class="col-md-8">
-      <div class="card-body">
-        <h5 class="card-title">{{ profile.user.username }}
-        {% if profile in profiles.follows.all %}
-<a href="{% url 'unfollow' profile.user.id %}">
-<i class="fa fa-user-minus small" style="color:gray"></i>
-  </a>
-           {% else %}
- <a href="{% url 'follow' profile.user.id %}">
- <i class="fa fa-user-plus small" style="color:gray"></i>
-  </a>
-           {% endif %}
+  </div>
 
-        </h5>
-        <p class="card-text"><a href="{% url 'profile' profile.user.id %}">@{{ profile.user.username|lower }}</a></p>
-        <br/><br/>
-        <p class="card-text"><small class="text-muted">Last Updated: {{ profile.date_modified }}</small></p>
+  <!-- Followers List -->
+  {% if profiles.followed_by.all %}
+  <!-- Quick Actions Bar -->
+  <div class="row mb-3">
+    <div class="col-12">
+              <div class="d-flex align-items-center justify-content-between p-3 rounded" style="background: var(--x-bg-secondary); border: 1px solid var(--x-border); color: var(--x-text-primary);">
+        <div class="d-flex align-items-center gap-3">
+          <label class="form-check-label mb-0">
+            <input type="checkbox" class="form-check-input me-2" id="selectAll" />
+            Select All
+          </label>
+          <span class="text-muted" id="selectedCount">0 selected</span>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-success btn-sm" onclick="followSelected()" id="followBtn" disabled>
+            <i class="fa fa-user-plus me-1"></i>
+            Follow Back
+          </button>
+          <button class="btn btn-outline-danger btn-sm" onclick="unfollowSelected()" id="unfollowBtn" disabled>
+            <i class="fa fa-user-minus me-1"></i>
+            Unfollow
+          </button>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Followers Grid/List -->
+  <div class="row" id="followersContainer">
+    {% for profile in profiles.followed_by.all %}
+    <div class="col-12 col-md-6 col-lg-4 mb-4 follower-item" data-username="{{ profile.user.username|lower }}"
+      data-mutual="{% if profile in profiles.follows.all %}true{% else %}false{% endif %}"
+      data-date="{{ profile.date_modified|date:'Y-m-d' }}">
+      <div class="card h-100 shadow-sm border-0 follower-card">
+        <!-- Selection Checkbox -->
+        <div class="position-absolute top-0 end-0 p-2">
+          <input type="checkbox" class="form-check-input follower-checkbox" value="{{ profile.user.id }}"
+            data-following="{% if profile in profiles.follows.all %}true{% else %}false{% endif %}" />
+        </div>
+
+        <div class="card-body p-4">
+          <!-- Profile Header -->
+          <div class="d-flex align-items-center mb-3">
+            <div class="position-relative me-3">
+              {% if profile.profile_image %}
+              <img src="{{ profile.profile_image.url }}" class="rounded-circle profile-img"
+                alt="{{ profile.user.username }}" width="60" height="60" style="object-fit: cover" />
+              {% else %}
+              <img src="{% static 'images/default_profile_pic.png' %}" class="rounded-circle profile-img"
+                alt="Default Profile" width="60" height="60" style="object-fit: cover" />
+              {% endif %}
+
+              <!-- Status Badge -->
+              {% if profile in profiles.follows.all %}
+              <span
+                class="position-absolute bottom-0 end-0 bg-success rounded-circle d-flex align-items-center justify-content-center"
+                style="width: 20px; height: 20px; border: 2px solid white" title="Mutual Follow">
+                <i class="fa fa-check text-white" style="font-size: 10px"></i>
+              </span>
+              {% else %}
+              <span
+                class="position-absolute bottom-0 end-0 bg-info rounded-circle d-flex align-items-center justify-content-center"
+                style="width: 20px; height: 20px; border: 2px solid white" title="Follows You">
+                <i class="fa fa-heart text-white" style="font-size: 10px"></i>
+              </span>
+              {% endif %}
+            </div>
+
+            <div class="flex-grow-1">
+              <h5 class="card-title mb-1 fw-bold">
+                {{ profile.user.username }}
+              </h5>
+              <p class="text-muted small mb-0">
+                <a href="{% url 'profile' profile.user.username %}" class="text-decoration-none text-muted">
+                  @{{ profile.user.username|lower }}
+                </a>
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Stats -->
+          <div class="row text-center mb-3 small">
+            <div class="col-4">
+              <div class="border-end">
+                <strong>{{ profile.user.meep_set.count }}</strong>
+                <div class="text-muted">Meeps</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="border-end">
+                <strong>{{ profile.follows.count }}</strong>
+                <div class="text-muted">Following</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <strong>{{ profile.followed_by.count }}</strong>
+              <div class="text-muted">Followers</div>
+            </div>
+          </div>
+
+          <!-- Relationship Status -->
+          <div class="mb-3">
+            {% if profile in profiles.follows.all %}
+            <span class="badge bg-success bg-opacity-10 text-success border border-success">
+              <i class="fa fa-check-circle me-1"></i>
+              Mutual Follow
+            </span>
+            {% else %}
+            <span class="badge bg-info bg-opacity-10 text-info border border-info">
+              <i class="fa fa-arrow-left me-1"></i>
+              Follows You
+            </span>
+            {% endif %}
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="d-flex gap-2 mt-auto">
+            <a href="{% url 'profile' profile.user.username %}" class="btn btn-outline-primary btn-sm flex-grow-1">
+              <i class="fa fa-user me-1"></i>
+              Profile
+            </a>
+
+            {% if profile.user.username %}
+            {% if profile in profiles.follows.all %}
+            <a href="{% url 'unfollow' profile.user.username %}" class="btn btn-outline-danger btn-sm follow-action-btn"
+              onclick="return confirm('Unfollow {{ profile.user.username }}?')" data-action="unfollow">
+              <i class="fa fa-user-minus"></i>
+            </a>
+            {% else %}
+            <a href="{% url 'follow' profile.user.username %}" class="btn btn-success btn-sm follow-action-btn"
+              data-action="follow" title="Follow Back">
+              <i class="fa fa-user-plus"></i>
+            </a>
+            {% endif %}
+            {% endif %}
+          </div>
+
+          <!-- Follow Date -->
+          <div class="mt-3 pt-2 border-top">
+            <small class="text-muted">
+              <i class="fa fa-clock me-1"></i>
+              Following since {{ profile.date_modified|timesince }} ago
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Load More Button (if you implement pagination) -->
+  <div class="row mt-4">
+    <div class="col-12 text-center">
+      <button class="btn btn-outline-primary" id="loadMore" style="display: none">
+        <i class="fa fa-plus me-2"></i>
+        Load More Followers
+      </button>
+    </div>
+  </div>
+  {% else %}
+  <!-- Empty State -->
+  <div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+      <div class="empty-state py-5">
+        <i class="fa fa-heart fa-5x text-muted mb-4"></i>
+        <h3 class="text-muted mb-3">No Followers Yet</h3>
+        <p class="text-muted mb-4">
+          Start creating engaging content and interacting with others to build
+          your follower base!
+        </p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+          <a href="{% url 'home' %}" class="btn btn-primary">
+            <i class="fa fa-plus me-2"></i>
+            Create Content
+          </a>
+          <a href="{% url 'profile_list' %}" class="btn btn-outline-primary">
+            <i class="fa fa-users me-2"></i>
+            Find Users
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 </div>
-<br/><br/>
 
+<!-- JavaScript for Enhanced Functionality -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Search functionality
+    const searchInput = document.getElementById("searchFollowers");
+    const filterSelect = document.getElementById("filterFollowers");
+    const followerItems = document.querySelectorAll(".follower-item");
+    const selectAllCheckbox = document.getElementById("selectAll");
+    const followerCheckboxes = document.querySelectorAll(".follower-checkbox");
+    const selectedCount = document.getElementById("selectedCount");
+    const followBtn = document.getElementById("followBtn");
+    const unfollowBtn = document.getElementById("unfollowBtn");
 
+    // Search function
+    function filterFollowers() {
+      const searchTerm = searchInput ? searchInput.value.toLowerCase() : "";
+      const filterValue = filterSelect ? filterSelect.value : "all";
 
-	{% endfor %}
+      followerItems.forEach((item) => {
+        const username = item.dataset.username;
+        const isMutual = item.dataset.mutual === "true";
+        const date = new Date(item.dataset.date);
+        const isRecent = new Date() - date < 30 * 24 * 60 * 60 * 1000; // 30 days
 
-{% endif %}
+        let showItem = username.includes(searchTerm);
 
+        if (showItem && filterValue !== "all") {
+          switch (filterValue) {
+            case "mutual":
+              showItem = isMutual;
+              break;
+            case "following-you":
+              showItem = !isMutual;
+              break;
+            case "recent":
+              showItem = isRecent;
+              break;
+          }
+        }
 
+        item.style.display = showItem ? "block" : "none";
+      });
+    }
+
+    // Attach search listeners
+    if (searchInput) searchInput.addEventListener("input", filterFollowers);
+    if (filterSelect) filterSelect.addEventListener("change", filterFollowers);
+
+    // Bulk selection functionality
+    function updateSelectedCount() {
+      const selected = document.querySelectorAll(".follower-checkbox:checked");
+      const count = selected.length;
+
+      if (selectedCount) selectedCount.textContent = `${count} selected`;
+
+      if (followBtn) followBtn.disabled = count === 0;
+      if (unfollowBtn) unfollowBtn.disabled = count === 0;
+    }
+
+    // Select all functionality
+    if (selectAllCheckbox) {
+      selectAllCheckbox.addEventListener("change", function () {
+        const visibleCheckboxes = Array.from(followerCheckboxes).filter(
+          (cb) => cb.closest(".follower-item").style.display !== "none"
+        );
+
+        visibleCheckboxes.forEach((cb) => (cb.checked = this.checked));
+        updateSelectedCount();
+      });
+    }
+
+    // Individual checkbox listeners
+    followerCheckboxes.forEach((cb) => {
+      cb.addEventListener("change", updateSelectedCount);
+    });
+
+    // Bulk actions
+    window.followSelected = function () {
+      const selected = document.querySelectorAll(".follower-checkbox:checked");
+      const toFollow = Array.from(selected).filter(
+        (cb) => cb.dataset.following === "false"
+      );
+
+      if (toFollow.length === 0) {
+        alert("No users to follow back!");
+        return;
+      }
+
+      if (confirm(`Follow back ${toFollow.length} user(s)?`)) {
+        // You would implement this with AJAX calls
+        console.log(
+          "Following users:",
+          toFollow.map((cb) => cb.value)
+        );
+        alert(
+          "Feature would be implemented with AJAX calls to follow multiple users"
+        );
+      }
+    };
+
+    window.unfollowSelected = function () {
+      const selected = document.querySelectorAll(".follower-checkbox:checked");
+      const toUnfollow = Array.from(selected).filter(
+        (cb) => cb.dataset.following === "true"
+      );
+
+      if (toUnfollow.length === 0) {
+        alert("No users to unfollow!");
+        return;
+      }
+
+      if (confirm(`Unfollow ${toUnfollow.length} user(s)?`)) {
+        // You would implement this with AJAX calls
+        console.log(
+          "Unfollowing users:",
+          toUnfollow.map((cb) => cb.value)
+        );
+        alert(
+          "Feature would be implemented with AJAX calls to unfollow multiple users"
+        );
+      }
+    };
+
+    // View toggle
+    window.toggleView = function () {
+      const container = document.getElementById("followersContainer");
+      const toggleBtn = document.getElementById("viewToggle");
+
+      if (container.classList.contains("list-view")) {
+        container.classList.remove("list-view");
+        toggleBtn.innerHTML = '<i class="fa fa-list me-1"></i>List View';
+      } else {
+        container.classList.add("list-view");
+        toggleBtn.innerHTML = '<i class="fa fa-th-large me-1"></i>Grid View';
+      }
+    };
+  });
+</script>
+
+<!-- Custom Styles -->
+<style>
+  .follower-card {
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    background: var(--x-bg-card) !important;
+    border: 1px solid var(--x-border) !important;
+    color: var(--x-text-primary) !important;
+  }
+
+  .follower-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(29, 161, 242, 0.2) !important;
+    border-color: var(--x-primary) !important;
+  }
+
+  .profile-img {
+    transition: transform 0.2s ease;
+    border: 2px solid var(--x-primary) !important;
+  }
+
+  .empty-state {
+    background: var(--x-bg-card) !important;
+    border: 1px solid var(--x-border) !important;
+    border-radius: 20px;
+    margin: 2rem 0;
+    color: var(--x-text-primary) !important;
+  }
+
+  .btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+
+  .badge {
+    font-weight: 500;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+  }
+
+  /* List view styles */
+  .list-view .follower-item {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  .list-view .follower-card {
+    flex-direction: row;
+  }
+
+  .form-check-input:checked {
+    background-color: var(--x-primary) !important;
+    border-color: var(--x-primary) !important;
+  }
+
+  /* Fix text colors */
+  .text-primary {
+    color: var(--x-primary) !important;
+  }
+
+  .text-muted {
+    color: var(--x-text-secondary) !important;
+  }
+
+  /* Fix background colors */
+  .bg-light {
+    background: var(--x-bg-secondary) !important;
+    color: var(--x-text-primary) !important;
+  }
+
+  /* Fix border colors */
+  .border-end {
+    border-color: var(--x-border) !important;
+  }
+
+  .border-top {
+    border-color: var(--x-border) !important;
+  }
+
+  @media (max-width: 768px) {
+    .follower-card:hover {
+      transform: none;
+    }
+
+    .d-flex.gap-2.flex-wrap {
+      flex-direction: column;
+    }
+
+    .d-flex.gap-2.flex-wrap .btn {
+      width: 100%;
+    }
+  }
+</style>
 {% endblock %}

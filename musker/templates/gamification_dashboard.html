@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load gamification_filters %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Page Header -->
+        <div class="col-12">
+            <div class="content-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="mb-0">
+                        <i class="fas fa-gamepad me-3"></i>Gamification Dashboard
+                    </h1>
+                    <a href="{% url 'leaderboard' %}" class="btn auth-btn">
+                        <i class="fas fa-trophy me-2"></i>View Leaderboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Level Card -->
+        <div class="col-md-4 mb-4">
+            <div class="content-card text-center">
+                <div class="mb-4">
+                    <div class="position-relative d-inline-block">
+                        <div class="level-badge" style="
+                            width: 120px; 
+                            height: 120px; 
+                            border-radius: 50%; 
+                            background: linear-gradient(135deg, #1DA1F2, #1A8CD8);
+                            display: flex; 
+                            align-items: center; 
+                            justify-content: center;
+                            font-size: 3rem;
+                            font-weight: bold;
+                            color: white;
+                            box-shadow: 0 8px 25px rgba(29, 161, 242, 0.3);
+                        ">
+                            {{ user_level.current_level }}
+                        </div>
+                        <div class="position-absolute top-0 start-100 translate-middle">
+                            <span class="badge bg-warning text-dark">
+                                <i class="fas fa-star"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <h3 class="mb-2">Level {{ user_level.current_level }}</h3>
+                <p class="text-muted mb-3">{{ user_level.experience_points }} / {{
+                    user_level.current_level|multiply:100 }} XP ({{ user_level.get_level_progress|floatformat:1 }}% to next level)</p>
+
+                <!-- Progress Bar -->
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar bg-primary" style="width: {{ user_level.get_level_progress }}%"></div>
+                </div>
+
+                <small class="text-muted">
+                    {{ user_level.get_level_progress|floatformat:1 }}% to next level
+                </small>
+
+                <div class="mt-4">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h5 class="mb-1">{{ user_level.total_points_earned }}</h5>
+                            <small class="text-primary">Total XP</small>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="mb-1">{{ user_level.last_activity|timesince }}</h5>
+                            <small class="text-primary">Last Active</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="col-md-8 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-chart-pie me-2"></i>Your Stats
+                </h4>
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="stat-card p-3 rounded" style="background: rgba(29, 161, 242, 0.1);">
+                            <i class="fas fa-file-alt fa-2x text-primary mb-2"></i>
+                            <h4 class="mb-1">{{ stats.posts }}</h4>
+                            <small class="text-primary">Posts</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="stat-card p-3 rounded" style="background: rgba(224, 36, 94, 0.1);">
+                            <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                            <h4 class="mb-1">{{ stats.likes }}</h4>
+                            <small class="text-primary">Likes Given</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="stat-card p-3 rounded" style="background: rgba(23, 191, 99, 0.1);">
+                            <i class="fas fa-comments fa-2x text-success mb-2"></i>
+                            <h4 class="mb-1">{{ stats.comments }}</h4>
+                            <small class="text-primary">Comments</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="stat-card p-3 rounded" style="background: rgba(255, 173, 31, 0.1);">
+                            <i class="fas fa-users fa-2x text-warning mb-2"></i>
+                            <h4 class="mb-1">{{ stats.followers }}</h4>
+                            <small class="text-primary">Followers</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="col-md-6 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-trophy me-2"></i>Your Achievements
+                </h4>
+                {% if earned_achievements %}
+                <div class="row">
+                    {% for achievement in earned_achievements %}
+                    <div class="col-md-6 mb-3">
+                        <div class="achievement-card p-3 rounded border" style="
+                                background: linear-gradient(135deg, 
+                                    {% if achievement.rarity == 'legendary' %}#FFD700, #FFA500
+                                    {% elif achievement.rarity == 'epic' %}#9B59B6, #8E44AD
+                                    {% elif achievement.rarity == 'rare' %}#3498DB, #2980B9
+                                    {% else %}#95A5A6, #7F8C8D{% endif %});
+                                color: white;
+                            ">
+                            <div class="d-flex align-items-center">
+                                <i class="{{ achievement.icon }} fa-2x me-3"></i>
+                                <div>
+                                    <h6 class="mb-1">{{ achievement.name }}</h6>
+                                    <small>{{ achievement.description }}</small>
+                                    <br>
+                                    <span class="badge bg-light text-dark">{{ achievement.rarity|title }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                    <p class="text-primary">No achievements yet. Keep engaging to unlock them!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Available Achievements -->
+        <div class="col-md-6 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-lock me-2"></i>Available Achievements
+                </h4>
+                {% for achievement in all_achievements %}
+                {% if achievement not in earned_achievements %}
+                <div class="achievement-card p-3 rounded border mb-3" style="
+                        background: rgba(255, 255, 255, 0.05);
+                        border-color: rgba(255, 255, 255, 0.1) !important;
+                    ">
+                    <div class="d-flex align-items-center">
+                        <i class="{{ achievement.icon }} fa-2x me-3 text-muted"></i>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 text-muted">{{ achievement.name }}</h6>
+                            <small class="text-muted">{{ achievement.description }}</small>
+                            <br>
+                            <small class="text-muted">
+                                Progress: {{ stats|get_item:achievement.achievement_type|default:0 }} / {{
+                                achievement.requirement_value }}
+                            </small>
+                            <div class="progress mt-1" style="height: 4px;">
+                                <div class="progress-bar bg-secondary"
+                                    style="width: {% if achievement.requirement_value > 0 %}{% widthratio stats|get_item:achievement.achievement_type|default:0 achievement.requirement_value 100 %}{% else %}0{% endif %}%">
+                                </div>
+                            </div>
+                        </div>
+                        <span class="badge bg-secondary">{{ achievement.rarity|title }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-md-6 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-history me-2"></i>Recent Activity
+                </h4>
+                {% if recent_activities %}
+                <div class="activity-list">
+                    {% for activity in recent_activities %}
+                    <div class="activity-item d-flex align-items-center mb-3 p-2 rounded"
+                        style="background: rgba(255, 255, 255, 0.05);">
+                        <div class="activity-icon me-3">
+                            {% if activity.activity_type == 'post' %}
+                            <i class="fas fa-file-alt text-primary"></i>
+                            {% elif activity.activity_type == 'like' %}
+                            <i class="fas fa-heart text-danger"></i>
+                            {% elif activity.activity_type == 'comment' %}
+                            <i class="fas fa-comments text-success"></i>
+                            {% elif activity.activity_type == 'follow' %}
+                            <i class="fas fa-user-plus text-info"></i>
+                            {% else %}
+                            <i class="fas fa-circle text-muted"></i>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <small class="text-primary">{{ activity.activity_type|title }}</small>
+                            <br>
+                            <small class="text-muted">{{ activity.timestamp|timesince }} ago</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <p class="text-primary">No recent activity</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Top Leaderboard -->
+        <div class="col-md-6 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-medal me-2"></i>Top Players
+                </h4>
+                {% if leaderboard %}
+                <div class="leaderboard-list">
+                    {% for user_level in leaderboard %}
+                    <div class="leaderboard-item d-flex align-items-center mb-3 p-2 rounded"
+                        style="background: {% if forloop.counter == 1 %}rgba(255, 215, 0, 0.2){% elif forloop.counter == 2 %}rgba(192, 192, 192, 0.2){% elif forloop.counter == 3 %}rgba(205, 127, 50, 0.2){% else %}rgba(255, 255, 255, 0.05){% endif %};">
+                        <div class="rank me-3">
+                            {% if forloop.counter == 1 %}
+                            <i class="fas fa-crown text-warning"></i>
+                            {% elif forloop.counter == 2 %}
+                            <i class="fas fa-medal text-secondary"></i>
+                            {% elif forloop.counter == 3 %}
+                            <i class="fas fa-medal text-warning"></i>
+                            {% else %}
+                            <span class="text-primary">{{ forloop.counter }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="user-info me-3">
+                            {% if user_level.user.profile.profile_image %}
+                            <img src="{{ user_level.user.profile.profile_image.url }}" class="rounded-circle" width="32"
+                                height="32" style="object-fit: cover;">
+                            {% else %}
+                            <img src="https://ui-avatars.com/api/?name={{ user_level.user.username|urlencode }}&background=667eea&color=fff&bold=true&size=32&font-size=0.6"
+                                class="rounded-circle" width="32" height="32">
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            <strong>{{ user_level.user.username }}</strong>
+                            <br>
+                            <small class="text-muted">Level {{ user_level.current_level }} • {{
+                                user_level.experience_points }} XP</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-medal fa-3x text-muted mb-3"></i>
+                    <p class="text-primary">No leaderboard data yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .achievement-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .achievement-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .activity-item,
+    .leaderboard-item {
+        transition: background-color 0.3s ease;
+    }
+
+    .activity-item:hover,
+    .leaderboard-item:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .level-badge {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .level-badge:hover {
+        transform: scale(1.05);
+        box-shadow: 0 12px 35px rgba(29, 161, 242, 0.4);
+    }
+</style>
+{% endblock %}

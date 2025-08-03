@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Page Header -->
+        <div class="col-12">
+            <div class="content-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="mb-0">
+                        <i class="fas fa-chart-line me-3"></i>Post Analytics
+                    </h1>
+                    <a href="{% url 'analytics_dashboard' %}" class="btn auth-btn">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Post Content -->
+        <div class="col-md-8 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-file-alt me-2"></i>Post Content
+                </h4>
+                <div class="post-content mb-3">
+                    <div class="d-flex align-items-center mb-3">
+                        {% if meep.user.profile.profile_image %}
+                        <img src="{{ meep.user.profile.profile_image.url }}" class="rounded-circle me-3" width="50"
+                            height="50" style="object-fit: cover;">
+                        {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ meep.user.username|urlencode }}&background=667eea&color=fff&bold=true&size=50&font-size=0.6"
+                            class="rounded-circle me-3" width="50" height="50">
+                        {% endif %}
+                        <div>
+                            <strong>{{ meep.user.username }}</strong>
+                            <br>
+                            <small class="text-muted">{{ meep.created_at|date:"M d, Y H:i" }}</small>
+                        </div>
+                    </div>
+                    <div class="post-body p-3 rounded" style="background: rgba(255, 255, 255, 0.05);">
+                        {{ meep.body|linebreaks }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Overview -->
+        <div class="col-md-4 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-chart-pie me-2"></i>Analytics Overview
+                </h4>
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="stat-card p-3 rounded" style="background: rgba(29, 161, 242, 0.1);">
+                            <i class="fas fa-eye fa-2x text-primary mb-2"></i>
+                            <h4 class="mb-1">{{ analytics.views }}</h4>
+                            <small class="text-muted">Views</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="stat-card p-3 rounded" style="background: rgba(224, 36, 94, 0.1);">
+                            <i class="fas fa-heart fa-2x text-danger mb-2"></i>
+                            <h4 class="mb-1">{{ likes_count }}</h4>
+                            <small class="text-muted">Likes</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="stat-card p-3 rounded" style="background: rgba(23, 191, 99, 0.1);">
+                            <i class="fas fa-comments fa-2x text-success mb-2"></i>
+                            <h4 class="mb-1">{{ comments_count }}</h4>
+                            <small class="text-muted">Comments</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="stat-card p-3 rounded" style="background: rgba(255, 173, 31, 0.1);">
+                            <i class="fas fa-share fa-2x text-warning mb-2"></i>
+                            <h4 class="mb-1">{{ analytics.shares }}</h4>
+                            <small class="text-muted">Shares</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Engagement Rate -->
+                <div class="mt-4">
+                    <h6 class="mb-2">Engagement Rate</h6>
+                    <div class="progress mb-2" style="height: 10px;">
+                        <div class="progress-bar bg-success" style="width: {{ analytics.engagement_rate }}%"></div>
+                    </div>
+                    <small class="text-muted">{{ analytics.engagement_rate|floatformat:1 }}%</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Engagement Breakdown -->
+        <div class="col-md-6 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-chart-bar me-2"></i>Engagement Breakdown
+                </h4>
+                <div class="engagement-stats">
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded"
+                        style="background: rgba(224, 36, 94, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-heart text-danger me-3"></i>
+                            <div>
+                                <strong>Likes</strong>
+                                <br>
+                                <small class="text-muted">{{ likes_count }} total likes</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0">{{ likes_count }}</h5>
+                            <small class="text-muted">
+                                {% if analytics.views > 0 %}
+                                {{ likes_count|div:analytics.views|multiply:100|floatformat:1 }}% of views
+                                {% else %}
+                                0% of views
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded"
+                        style="background: rgba(23, 191, 99, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-comments text-success me-3"></i>
+                            <div>
+                                <strong>Comments</strong>
+                                <br>
+                                <small class="text-muted">{{ comments_count }} total comments</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0">{{ comments_count }}</h5>
+                            <small class="text-muted">
+                                {% if analytics.views > 0 %}
+                                {{ comments_count|div:analytics.views|multiply:100|floatformat:1 }}% of views
+                                {% else %}
+                                0% of views
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded"
+                        style="background: rgba(255, 173, 31, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-share text-warning me-3"></i>
+                            <div>
+                                <strong>Shares</strong>
+                                <br>
+                                <small class="text-muted">{{ analytics.shares }} total shares</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0">{{ analytics.shares }}</h5>
+                            <small class="text-muted">
+                                {% if analytics.views > 0 %}
+                                {{ analytics.shares|div:analytics.views|multiply:100|floatformat:1 }}% of views
+                                {% else %}
+                                0% of views
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-md-6 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-history me-2"></i>Recent Activity
+                </h4>
+
+                <!-- Recent Likes -->
+                <div class="mb-4">
+                    <h6 class="mb-2">
+                        <i class="fas fa-heart text-danger me-1"></i>Recent Likes
+                    </h6>
+                    {% if recent_likes %}
+                    <div class="recent-likes">
+                        {% for user in recent_likes %}
+                        <div class="d-flex align-items-center mb-2 p-2 rounded"
+                            style="background: rgba(255, 255, 255, 0.05);">
+                            {% if user.profile.profile_image %}
+                            <img src="{{ user.profile.profile_image.url }}" class="rounded-circle me-2" width="32"
+                                height="32" style="object-fit: cover;">
+                            {% else %}
+                            <img src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=667eea&color=fff&bold=true&size=32&font-size=0.6"
+                                class="rounded-circle me-2" width="32" height="32">
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <strong>{{ user.username }}</strong>
+                            </div>
+                            <small class="text-muted">liked</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No likes yet</p>
+                    {% endif %}
+                </div>
+
+                <!-- Recent Comments -->
+                <div class="mb-4">
+                    <h6 class="mb-2">
+                        <i class="fas fa-comments text-success me-1"></i>Recent Comments
+                    </h6>
+                    {% if recent_comments %}
+                    <div class="recent-comments">
+                        {% for comment in recent_comments %}
+                        <div class="d-flex align-items-start mb-2 p-2 rounded"
+                            style="background: rgba(255, 255, 255, 0.05);">
+                            {% if comment.user.profile.profile_image %}
+                            <img src="{{ comment.user.profile.profile_image.url }}" class="rounded-circle me-2"
+                                width="32" height="32" style="object-fit: cover;">
+                            {% else %}
+                            <img src="https://ui-avatars.com/api/?name={{ comment.user.username|urlencode }}&background=667eea&color=fff&bold=true&size=32&font-size=0.6"
+                                class="rounded-circle me-2" width="32" height="32">
+                            {% endif %}
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <strong>{{ comment.user.username }}</strong>
+                                    <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                                </div>
+                                <small class="text-muted">{{ comment.body|truncatechars:50 }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No comments yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .engagement-stats .d-flex {
+        transition: transform 0.3s ease;
+    }
+
+    .engagement-stats .d-flex:hover {
+        transform: translateX(5px);
+    }
+</style>
+{% endblock %}

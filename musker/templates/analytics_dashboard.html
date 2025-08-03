@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Page Header -->
+        <div class="col-12">
+            <div class="content-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1 class="mb-0">
+                        <i class="fas fa-chart-line me-3"></i>Analytics Dashboard
+                    </h1>
+                    <div class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>
+                        Last 30 days
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="col-md-3 mb-4">
+            <div class="content-card text-center">
+                <div class="mb-3">
+                    <i class="fas fa-file-alt fa-3x text-primary"></i>
+                </div>
+                <h3 class="mb-2">{{ total_posts }}</h3>
+                <p class="text-muted mb-0">Total Posts</p>
+                <small class="text-success">
+                    <i class="fas fa-arrow-up me-1"></i>{{ recent_posts }} this month
+                </small>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="content-card text-center">
+                <div class="mb-3">
+                    <i class="fas fa-heart fa-3x text-danger"></i>
+                </div>
+                <h3 class="mb-2">{{ total_likes_received }}</h3>
+                <p class="text-muted mb-0">Likes Received</p>
+                <small class="text-success">
+                    <i class="fas fa-arrow-up me-1"></i>{{ recent_likes }} this month
+                </small>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="content-card text-center">
+                <div class="mb-3">
+                    <i class="fas fa-comments fa-3x text-info"></i>
+                </div>
+                <h3 class="mb-2">{{ total_comments_received }}</h3>
+                <p class="text-muted mb-0">Comments Received</p>
+                <small class="text-success">
+                    <i class="fas fa-arrow-up me-1"></i>{{ recent_comments }} this month
+                </small>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="content-card text-center">
+                <div class="mb-3">
+                    <i class="fas fa-users fa-3x text-warning"></i>
+                </div>
+                <h3 class="mb-2">{{ total_followers }}</h3>
+                <p class="text-muted mb-0">Followers</p>
+                <small class="text-muted">
+                    Following {{ total_following }}
+                </small>
+            </div>
+        </div>
+
+        <!-- Engagement Overview -->
+        <div class="col-md-6 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-chart-bar me-2"></i>Engagement Overview
+                </h4>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h2 class="text-primary mb-1">{{ total_engagement }}</h2>
+                        <p class="text-muted mb-0">Total Engagement</p>
+                    </div>
+                    <div class="col-6">
+                        <h2 class="text-success mb-1">{{ avg_engagement_per_post }}%</h2>
+                        <p class="text-muted mb-0">Avg. Engagement Rate</p>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary" style="width: {{ avg_engagement_per_post }}%"></div>
+                    </div>
+                    <small class="text-muted">Engagement rate based on likes and comments per post</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Chart -->
+        <div class="col-md-6 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-chart-line me-2"></i>Activity Over Time
+                </h4>
+                <canvas id="activityChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Performing Posts -->
+        <div class="col-12 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-trophy me-2"></i>Top Performing Posts
+                </h4>
+                {% if top_posts %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Post</th>
+                                <th>Date</th>
+                                <th>Likes</th>
+                                <th>Comments</th>
+                                <th>Total Engagement</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for meep in top_posts %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            {% if meep.user.profile.profile_image %}
+                                            <img src="{{ meep.user.profile.profile_image.url }}" class="rounded-circle"
+                                                width="40" height="40" style="object-fit: cover;">
+                                            {% else %}
+                                            <img src="https://ui-avatars.com/api/?name={{ meep.user.username|urlencode }}&background=667eea&color=fff&bold=true&size=40&font-size=0.6"
+                                                class="rounded-circle" width="40" height="40">
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <strong>{{ meep.user.username }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ meep.body|truncatechars:50 }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ meep.created_at|date:"M d, Y" }}</td>
+                                <td>{{ meep.likes.count }}</td>
+                                <td>{{ meep.comments.count }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ meep.total_engagement }}</span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'content_analytics' meep.id %}"
+                                        class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-chart-line me-1"></i>Analytics
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No posts yet. Start sharing to see your analytics!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Follower Growth Chart -->
+        <div class="col-12 mb-4">
+            <div class="content-card">
+                <h4 class="mb-3">
+                    <i class="fas fa-users me-2"></i>Follower Growth
+                </h4>
+                <canvas id="followerChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Activity Chart
+    const activityCtx = document.getElementById('activityChart').getContext('2d');
+    const activityData = {{ activity_data| safe }};
+
+    new Chart(activityCtx, {
+        type: 'line',
+        data: {
+            labels: activityData.map(item => item.date),
+            datasets: [{
+                label: 'Posts',
+                data: activityData.map(item => item.posts),
+                borderColor: '#1DA1F2',
+                backgroundColor: 'rgba(29, 161, 242, 0.1)',
+                tension: 0.4
+            }, {
+                label: 'Likes',
+                data: activityData.map(item => item.likes),
+                borderColor: '#E0245E',
+                backgroundColor: 'rgba(224, 36, 94, 0.1)',
+                tension: 0.4
+            }, {
+                label: 'Comments',
+                data: activityData.map(item => item.comments),
+                borderColor: '#17BF63',
+                backgroundColor: 'rgba(23, 191, 99, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Follower Growth Chart
+    const followerCtx = document.getElementById('followerChart').getContext('2d');
+    const followerData = {{ follower_growth| safe }};
+
+    new Chart(followerCtx, {
+        type: 'line',
+        data: {
+            labels: followerData.map(item => item.date),
+            datasets: [{
+                label: 'Followers',
+                data: followerData.map(item => item.followers),
+                borderColor: '#FFAD1F',
+                backgroundColor: 'rgba(255, 173, 31, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

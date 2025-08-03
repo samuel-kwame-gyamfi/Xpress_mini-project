@@ -1,21 +1,17 @@
-{% extends 'base.html' %} {% block title %}Join Musker | Register{% endblock %}
+{% extends 'base.html' %} {% block title %}Join Xpress | Register{% endblock %}
 {% block content %}
-<div
-  class="d-flex justify-content-center align-items-center"
-  style="min-height: 80vh"
->
+<div class="d-flex justify-content-center align-items-center" style="min-height: 80vh">
   <div class="col-md-6 col-lg-5">
-    <div class="card shadow-lg p-4 rounded-4 border-0">
-      <h2 class="text-center mb-4 fw-bold text-primary">
+    <div class="card shadow-lg p-4 rounded-4 border-0"
+      style="background: var(--x-bg-card); border: 1px solid var(--x-border); color: var(--x-text-primary);">
+      <h2 class="text-center mb-4 fw-bold" style="color: var(--x-primary);">
         Create Your Xpress Account
       </h2>
 
-      <form method="POST" action="" novalidate>
+      <form method="POST" action="" id="registerForm" novalidate>
         {% csrf_token %} {% for field in form %}
         <div class="mb-3">
-          <label for="{{ field.id_for_label }}" class="form-label"
-            >{{ field.label }}</label
-          >
+          <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
           <div class="input-group">
             <span class="input-group-text">
               {% if "password" in field.name %}
@@ -29,23 +25,190 @@
               {% endif %}
             </span>
             {{ field }}
+            {% if "password1" in field.name %}
+            <button class="btn btn-outline-secondary" type="button" id="togglePassword1">
+              <i class="fas fa-eye"></i>
+            </button>
+            {% endif %}
+            {% if "password2" in field.name %}
+            <button class="btn btn-outline-secondary" type="button" id="togglePassword2">
+              <i class="fas fa-eye"></i>
+            </button>
+            {% endif %}
           </div>
           {% if field.errors %}
           <div class="form-text text-danger">{{ field.errors|striptags }}</div>
+          {% endif %}
+          {% if "password1" in field.name %}
+          <div id="passwordStrength" class="mt-2">
+            <div class="progress" style="height: 5px;">
+              <div id="passwordStrengthBar" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0"
+                aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <small id="passwordStrengthText" class="form-text text-muted">Password strength: Too weak</small>
+            <div id="passwordRequirements" class="mt-2">
+              <small class="d-block"><span id="lengthCheck" class="text-danger"><i class="fas fa-times"></i></span> At
+                least 8 characters</small>
+              <small class="d-block"><span id="digitCheck" class="text-danger"><i class="fas fa-times"></i></span> At
+                least one digit</small>
+              <small class="d-block"><span id="uppercaseCheck" class="text-danger"><i class="fas fa-times"></i></span>
+                At least one uppercase letter</small>
+              <small class="d-block"><span id="specialCheck" class="text-danger"><i class="fas fa-times"></i></span> At
+                least one special character</small>
+            </div>
+          </div>
           {% endif %}
         </div>
         {% endfor %}
 
         <div class="d-grid">
-          <button type="submit" class="btn btn-primary fw-semibold">
-            <i class="fas fa-user-plus me-1"></i> Sign Up
+          <button type="submit" class="btn auth-btn register-btn fw-semibold" id="registerButton" style="width: 100%;">
+            <i class="fas fa-user-plus me-2"></i> Sign Up
           </button>
         </div>
       </form>
 
-      <div class="text-center mt-3 text-muted">
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const password1Input = document.getElementById('id_password1');
+          const password2Input = document.getElementById('id_password2');
+          const togglePassword1 = document.getElementById('togglePassword1');
+          const togglePassword2 = document.getElementById('togglePassword2');
+          const registerForm = document.getElementById('registerForm');
+          const registerButton = document.getElementById('registerButton');
+
+          // Password strength elements
+          const passwordStrengthBar = document.getElementById('passwordStrengthBar');
+          const passwordStrengthText = document.getElementById('passwordStrengthText');
+          const lengthCheck = document.getElementById('lengthCheck');
+          const digitCheck = document.getElementById('digitCheck');
+          const uppercaseCheck = document.getElementById('uppercaseCheck');
+          const specialCheck = document.getElementById('specialCheck');
+
+          // Toggle password visibility
+          if (togglePassword1) {
+            togglePassword1.addEventListener('click', function () {
+              togglePasswordVisibility(password1Input, this);
+            });
+          }
+
+          if (togglePassword2) {
+            togglePassword2.addEventListener('click', function () {
+              togglePasswordVisibility(password2Input, this);
+            });
+          }
+
+          function togglePasswordVisibility(inputElement, buttonElement) {
+            const type = inputElement.getAttribute('type') === 'password' ? 'text' : 'password';
+            inputElement.setAttribute('type', type);
+            buttonElement.querySelector('i').classList.toggle('fa-eye');
+            buttonElement.querySelector('i').classList.toggle('fa-eye-slash');
+          }
+
+          // Validate password on input
+          if (password1Input) {
+            password1Input.addEventListener('input', function () {
+              validatePassword();
+            });
+          }
+
+          // Validate password
+          function validatePassword() {
+            if (!password1Input) return false;
+
+            const password = password1Input.value;
+            let score = 0;
+            let isValid = true;
+
+            // Check requirements
+            const hasLength = password.length >= 8;
+            const hasDigit = /[0-9]/.test(password);
+            const hasUppercase = /[A-Z]/.test(password);
+            const specialCharacters = "!@#$%^&*()-_=+[]{}|;:'\",.<>/?`~";
+            const hasSpecial = [...specialCharacters].some(char => password.includes(char));
+
+            // Update requirement indicators
+            updateRequirementCheck(lengthCheck, hasLength);
+            updateRequirementCheck(digitCheck, hasDigit);
+            updateRequirementCheck(uppercaseCheck, hasUppercase);
+            updateRequirementCheck(specialCheck, hasSpecial);
+
+            // Calculate score
+            if (hasLength) score += 25;
+            if (hasDigit) score += 25;
+            if (hasUppercase) score += 25;
+            if (hasSpecial) score += 25;
+
+            // Update strength bar
+            passwordStrengthBar.style.width = score + '%';
+            passwordStrengthBar.setAttribute('aria-valuenow', score);
+
+            // Update strength text and color
+            if (score < 50) {
+              passwordStrengthBar.className = 'progress-bar bg-danger';
+              passwordStrengthText.textContent = 'Password strength: Weak';
+              passwordStrengthText.className = 'form-text text-danger';
+              isValid = false;
+            } else if (score < 100) {
+              passwordStrengthBar.className = 'progress-bar bg-warning';
+              passwordStrengthText.textContent = 'Password strength: Medium';
+              passwordStrengthText.className = 'form-text text-warning';
+              isValid = false;
+            } else {
+              passwordStrengthBar.className = 'progress-bar bg-success';
+              passwordStrengthText.textContent = 'Password strength: Strong';
+              passwordStrengthText.className = 'form-text text-success';
+              isValid = true;
+            }
+
+            // Disable/enable register button based on validation
+            registerButton.disabled = !isValid;
+
+            return isValid;
+          }
+
+          function updateRequirementCheck(element, isValid) {
+            if (isValid) {
+              element.className = 'text-success';
+              element.innerHTML = '<i class="fas fa-check"></i>';
+            } else {
+              element.className = 'text-danger';
+              element.innerHTML = '<i class="fas fa-times"></i>';
+            }
+          }
+
+          // Check password match
+          if (password2Input) {
+            password2Input.addEventListener('input', function () {
+              if (password1Input.value !== password2Input.value) {
+                password2Input.classList.add('is-invalid');
+                registerButton.disabled = true;
+              } else {
+                password2Input.classList.remove('is-invalid');
+                registerButton.disabled = !validatePassword();
+              }
+            });
+          }
+
+          // Form submission validation
+          if (registerForm) {
+            registerForm.addEventListener('submit', function (event) {
+              if (!validatePassword()) {
+                event.preventDefault();
+              }
+
+              if (password1Input.value !== password2Input.value) {
+                password2Input.classList.add('is-invalid');
+                event.preventDefault();
+              }
+            });
+          }
+        });
+      </script>
+
+      <div class="text-center mt-3" style="color: var(--x-text-secondary);">
         Already have an account?
-        <a href="{% url 'login' %}" class="text-decoration-none">Log in</a>
+        <a href="{% url 'login' %}" class="text-decoration-none" style="color: var(--x-primary);">Log in</a>
       </div>
     </div>
   </div>

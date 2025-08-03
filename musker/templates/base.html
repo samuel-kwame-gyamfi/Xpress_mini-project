@@ -1,693 +1,1095 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Xpress - Connect Beyond Boundaries</title>
-    <!-- Bootstrap CSS -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-    <!-- Font Awesome -->
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-      rel="stylesheet"
-    />
-    <!-- Google Fonts -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        --accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-        --glass-bg: rgba(255, 255, 255, 0.25);
-        --glass-border: rgba(255, 255, 255, 0.18);
-        --shadow-soft: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-        --shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.1);
-        --text-primary: #2d3748;
-        --text-secondary: #718096;
-        --bg-primary: #f7fafc;
-        --bg-card: rgba(255, 255, 255, 0.9);
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xpress - Connect Beyond Boundaries</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      /* X-inspired color palette */
+      --x-primary: #1DA1F2;
+      --x-secondary: #14171A;
+      --x-dark: #0F1419;
+      --x-darker: #000000;
+      --x-light: #E1E8ED;
+      --x-lighter: #F7F9FA;
+      --x-accent: #1A8CD8;
+      --x-success: #17BF63;
+      --x-warning: #FFAD1F;
+      --x-danger: #E0245E;
+      --x-border: #38444D;
+      --x-text-primary: #FFFFFF;
+      --x-text-secondary: #8899A6;
+      --x-text-muted: #657786;
+      --x-bg-primary: #15202B;
+      --x-bg-secondary: #192734;
+      --x-bg-card: #192734;
+      --x-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+      --x-shadow-hover: 0 0 30px rgba(29, 161, 242, 0.2);
+      --x-gradient: linear-gradient(135deg, #1DA1F2 0%, #1A8CD8 100%);
+      --x-gradient-hover: linear-gradient(135deg, #1A8CD8 0%, #1DA1F2 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--x-bg-primary);
+      color: var(--x-text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Animated background particles */
+    .bg-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.1;
+    }
+
+    .particle {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .particle:nth-child(1) {
+      width: 4px;
+      height: 4px;
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+
+    .particle:nth-child(2) {
+      width: 6px;
+      height: 6px;
+      top: 20%;
+      left: 80%;
+      animation-delay: 1s;
+    }
+
+    .particle:nth-child(3) {
+      width: 3px;
+      height: 3px;
+      top: 60%;
+      left: 20%;
+      animation-delay: 2s;
+    }
+
+    .particle:nth-child(4) {
+      width: 5px;
+      height: 5px;
+      top: 80%;
+      left: 70%;
+      animation-delay: 3s;
+    }
+
+    .particle:nth-child(5) {
+      width: 4px;
+      height: 4px;
+      top: 30%;
+      left: 60%;
+      animation-delay: 4s;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px) rotate(0deg);
       }
 
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
+      50% {
+        transform: translateY(-20px) rotate(180deg);
       }
+    }
 
-      body {
-        font-family: "Inter", sans-serif;
-        background: linear-gradient(
-          135deg,
-          #667eea 0%,
-          #764ba2 50%,
-          #f093fb 100%
-        );
-        background-attachment: fixed;
-        min-height: 100vh;
-        color: var(--text-primary);
-        overflow-x: hidden;
-      }
+    /* X-inspired Navbar */
+    .navbar {
+      background: var(--x-bg-secondary);
+      border-bottom: 1px solid var(--x-border);
+      box-shadow: var(--x-shadow);
+      transition: all 0.3s ease;
+      padding: 0.75rem 0;
+      z-index: 1030;
+      backdrop-filter: blur(10px);
+    }
 
-      /* Animated background particles */
-      .bg-particles {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-        opacity: 0.1;
-      }
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 1.8rem;
+      color: var(--x-primary) !important;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      padding: 0.5rem 0;
+      display: flex;
+      align-items: center;
+    }
 
-      .particle {
-        position: absolute;
-        background: white;
-        border-radius: 50%;
-        animation: float 6s ease-in-out infinite;
-      }
+    .navbar-brand:hover {
+      color: var(--x-accent) !important;
+      transform: scale(1.05);
+    }
 
-      .particle:nth-child(1) {
-        width: 4px;
-        height: 4px;
-        top: 10%;
-        left: 10%;
-        animation-delay: 0s;
-      }
-      .particle:nth-child(2) {
-        width: 6px;
-        height: 6px;
-        top: 20%;
-        left: 80%;
-        animation-delay: 1s;
-      }
-      .particle:nth-child(3) {
-        width: 3px;
-        height: 3px;
-        top: 60%;
-        left: 20%;
-        animation-delay: 2s;
-      }
-      .particle:nth-child(4) {
-        width: 5px;
-        height: 5px;
-        top: 80%;
-        left: 70%;
-        animation-delay: 3s;
-      }
-      .particle:nth-child(5) {
-        width: 4px;
-        height: 4px;
-        top: 30%;
-        left: 60%;
-        animation-delay: 4s;
-      }
+    .navbar-brand i {
+      margin-right: 8px;
+      font-size: 2rem;
+    }
 
-      @keyframes float {
-        0%,
-        100% {
-          transform: translateY(0px) rotate(0deg);
-        }
-        50% {
-          transform: translateY(-20px) rotate(180deg);
-        }
-      }
+    /* X-style Navigation Links */
+    .nav-link {
+      font-weight: 600;
+      color: var(--x-text-primary) !important;
+      padding: 0.75rem 1.25rem !important;
+      border-radius: 25px;
+      margin: 0 0.25rem;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+    }
 
-      /* Glassmorphism Navbar */
-      .navbar {
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        background: var(--glass-bg);
-        border-bottom: 1px solid var(--glass-border);
-        box-shadow: var(--shadow-soft);
-        transition: all 0.3s ease;
-      }
+    .nav-link:hover {
+      background: rgba(29, 161, 242, 0.1);
+      color: var(--x-primary) !important;
+      transform: translateY(-1px);
+    }
 
-      .navbar-brand {
-        font-weight: 800;
-        font-size: 1.8rem;
-        background: var(--primary-gradient);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        text-shadow: 0 0 30px rgba(102, 126, 234, 0.5);
-        transition: all 0.3s ease;
-      }
+    .nav-link.active {
+      background: rgba(29, 161, 242, 0.15);
+      font-weight: 700;
+      color: var(--x-primary) !important;
+    }
 
-      .navbar-brand:hover {
-        transform: scale(1.05);
-        filter: brightness(1.2);
-      }
-
-      .navbar-brand i {
-        margin-right: 8px;
-        color: #667eea;
-      }
-
-      /* Enhanced Navigation Links */
-      .nav-link {
-        font-weight: 500;
-        color: white !important;
-        padding: 0.75rem 1.25rem !important;
-        border-radius: 25px;
-        margin: 0 0.25rem;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
-      }
-
-      .nav-link:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-hover);
-        color: white !important;
-      }
-
-      .nav-link::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(
-          90deg,
+    .nav-link::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg,
           transparent,
           rgba(255, 255, 255, 0.2),
-          transparent
-        );
-        transition: left 0.5s;
+          transparent);
+      transition: left 0.5s;
+    }
+
+    .nav-link:hover::before {
+      left: 100%;
+    }
+
+    /* X-inspired Prominent Buttons */
+    .auth-btn {
+      background: var(--x-gradient);
+      border: none;
+      color: white !important;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.875rem 2rem !important;
+      border-radius: 25px;
+      margin: 0 0.5rem;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      box-shadow: 0 4px 15px rgba(29, 161, 242, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .auth-btn:hover {
+      background: var(--x-gradient-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(29, 161, 242, 0.4);
+      color: white !important;
+    }
+
+    .login-btn {
+      background: var(--x-primary);
+      border: 2px solid var(--x-primary);
+    }
+
+    .login-btn:hover {
+      background: var(--x-accent);
+      border-color: var(--x-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(29, 161, 242, 0.4);
+    }
+
+    .register-btn {
+      background: var(--x-gradient);
+      border: 2px solid var(--x-primary);
+    }
+
+    .register-btn:hover {
+      background: var(--x-gradient-hover);
+      border-color: var(--x-accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(29, 161, 242, 0.4);
+    }
+
+    /* Dropdown Styling */
+    .dropdown-menu {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      border-radius: 12px;
+      padding: 0.75rem 0;
+      margin-top: 0.5rem;
+      animation: dropdown-fade 0.2s ease;
+    }
+
+    @keyframes dropdown-fade {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
       }
 
-      .nav-link:hover::before {
-        left: 100%;
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dropdown-item {
+      padding: 0.6rem 1.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(90, 141, 238, 0.1);
+      color: #5a8dee;
+    }
+
+    .dropdown-divider {
+      margin: 0.5rem 0;
+      border-color: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Icon Button */
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #5a8dee;
+      transition: all 0.3s ease;
+    }
+
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .auth-btn.login-btn {
+      background: var(--accent-gradient);
+      border: none;
+      box-shadow: 0 4px 15px rgba(90, 141, 238, 0.3);
+    }
+
+    .auth-btn.signup-btn {
+      background: var(--secondary-gradient);
+      border: none;
+      box-shadow: 0 4px 15px rgba(254, 240, 138, 0.3);
+    }
+
+    .auth-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      color: #5a8dee !important;
+    }
+
+    /* Profile Avatar Enhancement */
+    .avatar-img {
+      width: 45px;
+      height: 45px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .avatar-img:hover {
+      transform: scale(1.1);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .profile-link {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      border-radius: 25px;
+      padding: 0.5rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .profile-link:hover {
+      background: rgba(247, 178, 189, 0.15);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      padding: 4rem 0;
+      color: white;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      animation: fadeInUp 1s ease-out;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      font-weight: 300;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+      animation: fadeInUp 1s ease-out 0.3s both;
+    }
+
+    .hero-features {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+      animation: fadeInUp 1s ease-out 0.6s both;
+    }
+
+    .feature-item {
+      text-align: center;
+      color: white;
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      background: var(--glass-bg);
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+      color: #5a8dee;
+    }
+
+    .feature-icon:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .feature-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-desc {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+
+    /* X-inspired Content Cards */
+    .content-card {
+      background: var(--x-bg-card);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--x-shadow);
+      border: 1px solid var(--x-border);
+      transition: all 0.3s ease;
+    }
+
+    .content-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--x-shadow-hover);
+      border-color: var(--x-primary);
+    }
+
+    /* X-style Post Cards */
+    .post-card {
+      background: var(--x-bg-card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--x-shadow);
+      border: 1px solid var(--x-border);
+      transition: all 0.3s ease;
+    }
+
+    .post-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--x-shadow-hover);
+      border-color: var(--x-primary);
+    }
+
+    .post-author {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .post-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      margin-right: 1rem;
+      border: 2px solid #5a8dee;
+      box-shadow: 0 4px 12px rgba(90, 141, 238, 0.1);
+    }
+
+    .post-username {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 1.1rem;
+    }
+
+    .post-time {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .post-content {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .post-stats {
+      display: flex;
+      align-items: center;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .post-stats i {
+      margin-right: 0.5rem;
+      color: #5a8dee;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
       }
 
-      /* Stylish Auth Buttons */
-      .auth-btn {
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        backdrop-filter: blur(10px);
-        color: white !important;
-        font-weight: 600;
-        padding: 0.75rem 2rem !important;
-        border-radius: 25px;
-        margin: 0 0.5rem;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        position: relative;
-        overflow: hidden;
-        text-decoration: none;
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
       }
 
-      .auth-btn.login-btn {
-        background: var(--accent-gradient);
-        border: none;
-        box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+      50% {
+        transform: scale(1.05);
       }
+    }
 
-      .auth-btn.signup-btn {
-        background: var(--secondary-gradient);
-        border: none;
-        box-shadow: 0 4px 15px rgba(240, 147, 251, 0.3);
-      }
-
-      .auth-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-        color: white !important;
-      }
-
-      /* Profile Avatar Enhancement */
-      .avatar-img {
-        width: 45px;
-        height: 45px;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 3px solid rgba(255, 255, 255, 0.3);
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      }
-
-      .avatar-img:hover {
-        transform: scale(1.1);
-        border-color: rgba(255, 255, 255, 0.6);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-      }
-
-      .profile-link {
-        background: var(--glass-bg);
-        border: 1px solid var(--glass-border);
-        backdrop-filter: blur(10px);
-        border-radius: 25px;
-        padding: 0.5rem 1rem;
-        transition: all 0.3s ease;
-      }
-
-      .profile-link:hover {
-        background: rgba(255, 255, 255, 0.4);
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-hover);
-      }
-
-      /* Hero Section */
-      .hero-section {
-        text-align: center;
-        padding: 4rem 0;
-        color: white;
-      }
-
+    /* Responsive */
+    @media (max-width: 768px) {
       .hero-title {
-        font-size: 3.5rem;
-        font-weight: 800;
-        margin-bottom: 1rem;
-        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-        animation: fadeInUp 1s ease-out;
-      }
-
-      .hero-subtitle {
-        font-size: 1.3rem;
-        font-weight: 300;
-        margin-bottom: 2rem;
-        opacity: 0.9;
-        max-width: 600px;
-        margin-left: auto;
-        margin-right: auto;
-        line-height: 1.6;
-        animation: fadeInUp 1s ease-out 0.3s both;
+        font-size: 2.5rem;
       }
 
       .hero-features {
-        display: flex;
-        justify-content: center;
-        gap: 3rem;
-        margin-top: 3rem;
-        flex-wrap: wrap;
-        animation: fadeInUp 1s ease-out 0.6s both;
+        gap: 2rem;
       }
 
-      .feature-item {
-        text-align: center;
-        color: white;
+      .auth-btn {
+        margin: 0.25rem;
+        padding: 0.6rem 1.5rem !important;
       }
+    }
 
-      .feature-icon {
-        font-size: 2.5rem;
-        margin-bottom: 1rem;
-        background: var(--glass-bg);
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 1rem;
-        backdrop-filter: blur(10px);
-        border: 1px solid var(--glass-border);
-        transition: all 0.3s ease;
+    /* Loading animation */
+    .loading-animation {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
       }
+    }
 
-      .feature-icon:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      }
+    .empty-state {
+      background: var(--x-gradient);
+      color: white;
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+    }
 
-      .feature-title {
-        font-size: 1.1rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-      }
+    /* X-inspired form styling */
+    .form-control {
+      background: var(--x-bg-primary) !important;
+      border: 1px solid var(--x-border) !important;
+      color: var(--x-text-primary) !important;
+      border-radius: 8px !important;
+      padding: 12px !important;
+    }
 
-      .feature-desc {
-        font-size: 0.9rem;
-        opacity: 0.8;
-      }
+    .form-control:focus {
+      background: var(--x-bg-primary) !important;
+      border-color: var(--x-primary) !important;
+      color: var(--x-text-primary) !important;
+      box-shadow: 0 0 0 0.2rem rgba(29, 161, 242, 0.25) !important;
+    }
 
-      /* Content Cards */
-      .content-card {
-        background: var(--bg-card);
-        border-radius: 20px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(10px);
-        transition: all 0.3s ease;
-      }
+    .form-label {
+      color: var(--x-text-primary) !important;
+      font-weight: 600 !important;
+    }
 
-      .content-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-      }
+    .input-group-text {
+      background: var(--x-bg-primary) !important;
+      border: 1px solid var(--x-border) !important;
+      color: var(--x-text-secondary) !important;
+    }
 
-      /* Post Styling */
-      .post-card {
-        background: rgba(255, 255, 255, 0.95);
-        border-radius: 16px;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        backdrop-filter: blur(10px);
-        transition: all 0.3s ease;
-      }
+    /* X-inspired card styling */
+    .card {
+      background: var(--x-bg-card) !important;
+      border: 1px solid var(--x-border) !important;
+      color: var(--x-text-primary) !important;
+    }
 
-      .post-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
-      }
+    /* X-inspired text colors */
+    .text-primary {
+      color: var(--x-primary) !important;
+    }
 
-      .post-author {
-        display: flex;
-        align-items: center;
-        margin-bottom: 1rem;
-      }
+    .text-muted {
+      color: var(--x-text-muted) !important;
+    }
 
-      .post-avatar {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        margin-right: 1rem;
-        border: 2px solid #667eea;
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-      }
+    .text-secondary {
+      color: var(--x-text-secondary) !important;
+    }
 
-      .post-username {
-        font-weight: 600;
-        color: var(--text-primary);
-        font-size: 1.1rem;
-      }
+    /* Fix visibility issues for white backgrounds */
+    .dropdown-menu {
+      background: var(--x-bg-card) !important;
+      border: 1px solid var(--x-border) !important;
+      color: var(--x-text-primary) !important;
+    }
 
-      .post-time {
-        color: var(--text-secondary);
-        font-size: 0.85rem;
-      }
+    .dropdown-item {
+      color: var(--x-text-primary) !important;
+    }
 
-      .post-content {
-        font-size: 1rem;
-        line-height: 1.6;
-        color: var(--text-primary);
-        margin-bottom: 1rem;
-      }
+    .dropdown-item:hover {
+      background: rgba(29, 161, 242, 0.1) !important;
+      color: var(--x-primary) !important;
+    }
 
-      .post-stats {
-        display: flex;
-        align-items: center;
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-      }
+    .dropdown-divider {
+      border-color: var(--x-border) !important;
+    }
 
-      .post-stats i {
-        margin-right: 0.5rem;
-        color: #667eea;
-      }
+    /* Fix button visibility */
+    .btn-outline-secondary {
+      background: var(--x-bg-primary) !important;
+      border: 1px solid var(--x-border) !important;
+      color: var(--x-text-secondary) !important;
+    }
 
-      /* Animations */
-      @keyframes fadeInUp {
-        from {
-          opacity: 0;
-          transform: translateY(30px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
+    .btn-outline-secondary:hover {
+      background: var(--x-primary) !important;
+      border-color: var(--x-primary) !important;
+      color: white !important;
+    }
 
-      @keyframes pulse {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.05);
-        }
-      }
+    /* Fix progress bar visibility */
+    .progress {
+      background: var(--x-bg-primary) !important;
+    }
 
-      /* Responsive */
-      @media (max-width: 768px) {
-        .hero-title {
-          font-size: 2.5rem;
-        }
+    .progress-bar {
+      background: var(--x-primary) !important;
+    }
 
-        .hero-features {
-          gap: 2rem;
-        }
+    /* Fix form text visibility */
+    .form-text {
+      color: var(--x-text-secondary) !important;
+    }
 
-        .auth-btn {
-          margin: 0.25rem;
-          padding: 0.6rem 1.5rem !important;
-        }
-      }
+    .form-text.text-danger {
+      color: #E0245E !important;
+    }
 
-      /* Loading animation */
-      .loading-animation {
-        display: inline-block;
-        width: 20px;
-        height: 20px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        border-top-color: white;
-        animation: spin 1s ease-in-out infinite;
-      }
+    .form-text.text-success {
+      color: #17BF63 !important;
+    }
 
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <!-- Animated Background -->
-    <div class="bg-particles">
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
-      <div class="particle"></div>
+    .form-text.text-warning {
+      color: #FFAD1F !important;
+    }
+
+    /* Fix link visibility */
+    a {
+      color: var(--x-primary) !important;
+    }
+
+    a:hover {
+      color: var(--x-accent) !important;
+    }
+
+    /* Fix alert visibility */
+    .alert {
+      background: var(--x-bg-card) !important;
+      border: 1px solid var(--x-border) !important;
+      color: var(--x-text-primary) !important;
+    }
+
+    .alert-success {
+      background: rgba(23, 191, 99, 0.1) !important;
+      border-color: #17BF63 !important;
+      color: #17BF63 !important;
+    }
+
+    .alert-danger {
+      background: rgba(224, 36, 94, 0.1) !important;
+      border-color: #E0245E !important;
+      color: #E0245E !important;
+    }
+
+    .alert-warning {
+      background: rgba(255, 173, 31, 0.1) !important;
+      border-color: #FFAD1F !important;
+      color: #FFAD1F !important;
+    }
+
+         .alert-info {
+       background: rgba(29, 161, 242, 0.1) !important;
+       border-color: #1DA1F2 !important;
+       color: #1DA1F2 !important;
+     }
+
+     /* Fix dropdown menu visibility */
+     .dropdown-menu {
+       background: var(--x-bg-card) !important;
+       border: 1px solid var(--x-border) !important;
+       color: var(--x-text-primary) !important;
+     }
+
+     .dropdown-item {
+       color: var(--x-text-primary) !important;
+     }
+
+     .dropdown-item:hover {
+       background: rgba(29, 161, 242, 0.1) !important;
+       color: var(--x-primary) !important;
+     }
+
+     .dropdown-divider {
+       border-color: var(--x-border) !important;
+     }
+
+     /* Fix button visibility */
+     .btn-outline-secondary {
+       background: var(--x-bg-primary) !important;
+       border: 1px solid var(--x-border) !important;
+       color: var(--x-text-secondary) !important;
+     }
+
+     .btn-outline-secondary:hover {
+       background: var(--x-primary) !important;
+       border-color: var(--x-primary) !important;
+       color: white !important;
+     }
+
+     /* Fix progress bar visibility */
+     .progress {
+       background: var(--x-bg-primary) !important;
+     }
+
+     .progress-bar {
+       background: var(--x-primary) !important;
+     }
+
+     /* Fix form text visibility */
+     .form-text {
+       color: var(--x-text-secondary) !important;
+     }
+
+     .form-text.text-danger {
+       color: #E0245E !important;
+     }
+
+     .form-text.text-success {
+       color: #17BF63 !important;
+     }
+
+     .form-text.text-warning {
+       color: #FFAD1F !important;
+     }
+
+     /* Fix link visibility */
+     a {
+       color: var(--x-primary) !important;
+     }
+
+     a:hover {
+       color: var(--x-accent) !important;
+     }
+
+     /* Fix alert visibility */
+     .alert {
+       background: var(--x-bg-card) !important;
+       border: 1px solid var(--x-border) !important;
+       color: var(--x-text-primary) !important;
+     }
+
+     .alert-success {
+       background: rgba(23, 191, 99, 0.1) !important;
+       border-color: #17BF63 !important;
+       color: #17BF63 !important;
+     }
+
+     .alert-danger {
+       background: rgba(224, 36, 94, 0.1) !important;
+       border-color: #E0245E !important;
+       color: #E0245E !important;
+     }
+
+     .alert-warning {
+       background: rgba(255, 173, 31, 0.1) !important;
+       border-color: #FFAD1F !important;
+       color: #FFAD1F !important;
+     }
+
+     .alert-info {
+       background: rgba(29, 161, 242, 0.1) !important;
+       border-color: #1DA1F2 !important;
+       color: #1DA1F2 !important;
+     }
+
+     /* Fix Bootstrap text colors */
+     .text-danger {
+       color: #E0245E !important;
+     }
+
+     .text-success {
+       color: #17BF63 !important;
+     }
+
+     .text-warning {
+       color: #FFAD1F !important;
+     }
+
+     .text-info {
+       color: #1DA1F2 !important;
+     }
+
+     /* Fix Bootstrap background colors */
+     .bg-danger {
+       background-color: rgba(224, 36, 94, 0.1) !important;
+     }
+
+     .bg-success {
+       background-color: rgba(23, 191, 99, 0.1) !important;
+     }
+
+     .bg-warning {
+       background-color: rgba(255, 173, 31, 0.1) !important;
+     }
+
+     .bg-info {
+       background-color: rgba(29, 161, 242, 0.1) !important;
+     }
+
+     /* Fix navbar toggler */
+     .navbar-toggler {
+       border: 1px solid var(--x-border) !important;
+       color: var(--x-text-primary) !important;
+     }
+
+     .navbar-toggler:focus {
+       box-shadow: 0 0 0 0.2rem rgba(29, 161, 242, 0.25) !important;
+     }
+
+     /* Fix any remaining white backgrounds */
+     .bg-white {
+       background-color: var(--x-bg-card) !important;
+     }
+
+     .bg-light {
+       background-color: var(--x-bg-secondary) !important;
+     }
+
+     /* Fix any remaining text colors */
+     .text-white {
+       color: var(--x-text-primary) !important;
+     }
+
+     .text-dark {
+       color: var(--x-text-primary) !important;
+     }
+
+     .text-light {
+       color: var(--x-text-secondary) !important;
+     }
+   </style>
+ </head>
+
+<body>
+  <!-- Animated Background -->
+  <div class="bg-particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <!-- Enhanced Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">
+        <i class="fas fa-rocket"></i>Xpress
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+        style="border: none; color: white">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav align-items-center">
+          {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'home' %}">
+              <i class="fas fa-home me-1"></i>Home
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'logout' %}">
+              <i class="fas fa-sign-out-alt me-1"></i>Logout
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link profile-link d-flex align-items-center" href="{% url 'profile' user.username %}">
+              {% if user.profile.profile_image %}
+              <img src="{{ user.profile.profile_image.url }}" alt="Avatar" class="avatar-img me-2" />
+              {% else %}
+              <img
+                src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=667eea&color=fff&bold=true&size=128&font-size=0.6"
+                alt="Avatar" class="avatar-img me-2" />
+              {% endif %}
+              <span class="fw-semibold">{{ user.username }}</span>
+            </a>
+          </li>
+          {% else %}
+          <!-- Hero Section for Non-authenticated Users -->
+          <li class="nav-item">
+            <a class="nav-link auth-btn login-btn" href="{% url 'login' %}">
+              <i class="fas fa-sign-in-alt me-1"></i>Login
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link auth-btn signup-btn" href="{% url 'register' %}">
+              <i class="fas fa-user-plus me-1"></i>Sign Up
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+      </div>
     </div>
+  </nav>
 
-    <!-- Enhanced Navbar -->
-    <nav class="navbar navbar-expand-lg sticky-top">
-      <div class="container">
-        <a class="navbar-brand" href="{% url 'home' %}">
-          <i class="fas fa-bolt"></i>Xpress
-        </a>
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
-          style="border: none; color: white"
-        >
-          <i class="fas fa-bars"></i>
-        </button>
+  <!-- Hero Section (shown when not authenticated) -->
+  {% if not user.is_authenticated %}
+  <div class="hero-section">
+    <div class="container">
+      <h1 class="hero-title">Welcome to Xpress</h1>
+      <p class="hero-subtitle">
+        Express yourself freely and connect with people who matter. Share your
+        thoughts, discover amazing content, and build meaningful relationships
+        in our vibrant social community.
+      </p>
 
-        <div
-          class="collapse navbar-collapse justify-content-end"
-          id="navbarNav"
-        >
-          <ul class="navbar-nav align-items-center">
-            {% if user.is_authenticated %}
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'home' %}">
-                <i class="fas fa-home me-1"></i>Home
-              </a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="{% url 'logout' %}">
-                <i class="fas fa-sign-out-alt me-1"></i>Logout
-              </a>
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link profile-link d-flex align-items-center"
-                href="{% url 'profile' user.username %}"
-              >
-                {% if user.profile.profile_image %}
-                <img
-                  src="{{ user.profile.profile_image.url }}"
-                  alt="Avatar"
-                  class="avatar-img me-2"
-                />
-                {% else %}
-                <img
-                  src="https://ui-avatars.com/api/?name={{ user.username|urlencode }}&background=667eea&color=fff&bold=true&size=128&font-size=0.6"
-                  alt="Avatar"
-                  class="avatar-img me-2"
-                />
-                {% endif %}
-                <span class="fw-semibold">{{ user.username }}</span>
-              </a>
-            </li>
-            {% else %}
-            <!-- Hero Section for Non-authenticated Users -->
-            <li class="nav-item">
-              <a class="nav-link auth-btn login-btn" href="{% url 'login' %}">
-                <i class="fas fa-sign-in-alt me-1"></i>Login
-              </a>
-            </li>
-            <li class="nav-item">
-              <a
-                class="nav-link auth-btn signup-btn"
-                href="{% url 'register' %}"
-              >
-                <i class="fas fa-user-plus me-1"></i>Sign Up
-              </a>
-            </li>
-            {% endif %}
-          </ul>
+      <div class="hero-features">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <h3 class="feature-title">Connect</h3>
+          <p class="feature-desc">Build lasting friendships</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fas fa-share-alt"></i>
+          </div>
+          <h3 class="feature-title">Share</h3>
+          <p class="feature-desc">Express your thoughts freely</p>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <i class="fas fa-heart"></i>
+          </div>
+          <h3 class="feature-title">Engage</h3>
+          <p class="feature-desc">Interact with amazing content</p>
         </div>
       </div>
-    </nav>
+    </div>
+  </div>
+  {% endif %}
 
-    <!-- Hero Section (shown when not authenticated) -->
-    {% if not user.is_authenticated %}
-    <div class="hero-section">
-      <div class="container">
-        <h1 class="hero-title">Welcome to Xpress</h1>
-        <p class="hero-subtitle">
-          Express yourself freely and connect with people who matter. Share your
-          thoughts, discover amazing content, and build meaningful relationships
-          in our vibrant social community.
-        </p>
+  <!-- Main Content -->
+  <div class="container mt-4">
+    {% if user.is_authenticated %}
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <!-- Sample Posts for Demo -->
+        <div class="post-card">
+          <div class="post-author">
+            <img
+              src="https://ui-avatars.com/api/?name=Kwame+Peasah&background=667eea&color=fff&bold=true&size=128&font-size=0.6"
+              alt="Kwame Peasah" class="post-avatar" />
+            <div>
+              <div class="post-username">Kwame_Peasah</div>
+              <div class="post-time">12 hours, 19 minutes ago</div>
+            </div>
+          </div>
+          <div class="post-content">hello world</div>
+          <div class="post-stats">
+            <i class="fas fa-comment"></i>
+            2 Comments
+          </div>
+        </div>
 
-        <div class="hero-features">
-          <div class="feature-item">
-            <div class="feature-icon">
-              <i class="fas fa-users"></i>
+        <div class="post-card">
+          <div class="post-author">
+            <img
+              src="https://ui-avatars.com/api/?name=Samuel&background=f5576c&color=fff&bold=true&size=128&font-size=0.6"
+              alt="Samuel" class="post-avatar" />
+            <div>
+              <div class="post-username">samuel</div>
+              <div class="post-time">3 weeks ago</div>
             </div>
-            <h3 class="feature-title">Connect</h3>
-            <p class="feature-desc">Build lasting friendships</p>
           </div>
-          <div class="feature-item">
-            <div class="feature-icon">
-              <i class="fas fa-share-alt"></i>
-            </div>
-            <h3 class="feature-title">Share</h3>
-            <p class="feature-desc">Express your thoughts freely</p>
+          <div class="post-content">I am a TA</div>
+          <div class="post-stats">
+            <i class="fas fa-comment"></i>
+            1 Comments
           </div>
-          <div class="feature-item">
-            <div class="feature-icon">
-              <i class="fas fa-heart"></i>
+        </div>
+
+        <div class="post-card">
+          <div class="post-author">
+            <img
+              src="https://ui-avatars.com/api/?name=Admin&background=764ba2&color=fff&bold=true&size=128&font-size=0.6"
+              alt="Admin" class="post-avatar" />
+            <div>
+              <div class="post-username">admin</div>
+              <div class="post-time">1 month ago</div>
             </div>
-            <h3 class="feature-title">Engage</h3>
-            <p class="feature-desc">Interact with amazing content</p>
+          </div>
+          <div class="post-content">
+            Welcome to Xpress! Start sharing your thoughts and connecting with
+            amazing people. 🚀
+          </div>
+          <div class="post-stats">
+            <i class="fas fa-comment"></i>
+            0 Comments
           </div>
         </div>
       </div>
     </div>
-    {% endif %}
+    {% endif %} {% block content %} {% endblock %}
+  </div>
 
-    <!-- Main Content -->
-    <div class="container mt-4">
-      {% if user.is_authenticated %}
-      <div class="row justify-content-center">
-        <div class="col-md-8">
-          <!-- Sample Posts for Demo -->
-          <div class="post-card">
-            <div class="post-author">
-              <img
-                src="https://ui-avatars.com/api/?name=Kwame+Peasah&background=667eea&color=fff&bold=true&size=128&font-size=0.6"
-                alt="Kwame Peasah"
-                class="post-avatar"
-              />
-              <div>
-                <div class="post-username">Kwame_Peasah</div>
-                <div class="post-time">12 hours, 19 minutes ago</div>
-              </div>
-            </div>
-            <div class="post-content">hello world</div>
-            <div class="post-stats">
-              <i class="fas fa-comment"></i>
-              2 Comments
-            </div>
-          </div>
+  <!-- Bootstrap JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-          <div class="post-card">
-            <div class="post-author">
-              <img
-                src="https://ui-avatars.com/api/?name=Samuel&background=f5576c&color=fff&bold=true&size=128&font-size=0.6"
-                alt="Samuel"
-                class="post-avatar"
-              />
-              <div>
-                <div class="post-username">samuel</div>
-                <div class="post-time">3 weeks ago</div>
-              </div>
-            </div>
-            <div class="post-content">I am a TA</div>
-            <div class="post-stats">
-              <i class="fas fa-comment"></i>
-              1 Comments
-            </div>
-          </div>
+  <script>
+    // Add some interactive effects
+    document.addEventListener("DOMContentLoaded", function () {
+      // Animate cards on scroll
+      const cards = document.querySelectorAll(".post-card, .content-card");
 
-          <div class="post-card">
-            <div class="post-author">
-              <img
-                src="https://ui-avatars.com/api/?name=Admin&background=764ba2&color=fff&bold=true&size=128&font-size=0.6"
-                alt="Admin"
-                class="post-avatar"
-              />
-              <div>
-                <div class="post-username">admin</div>
-                <div class="post-time">1 month ago</div>
-              </div>
-            </div>
-            <div class="post-content">
-              Welcome to Xpress! Start sharing your thoughts and connecting with
-              amazing people. 🚀
-            </div>
-            <div class="post-stats">
-              <i class="fas fa-comment"></i>
-              0 Comments
-            </div>
-          </div>
-        </div>
-      </div>
-      {% endif %} {% block content %} {% endblock %}
-    </div>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script>
-      // Add some interactive effects
-      document.addEventListener("DOMContentLoaded", function () {
-        // Animate cards on scroll
-        const cards = document.querySelectorAll(".post-card, .content-card");
-
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.style.animationDelay = "0.1s";
-              entry.target.style.animation = "fadeInUp 0.6s ease-out forwards";
-            }
-          });
-        });
-
-        cards.forEach((card) => {
-          observer.observe(card);
-        });
-
-        // Add hover effects to navigation
-        const navLinks = document.querySelectorAll(".nav-link");
-        navLinks.forEach((link) => {
-          link.addEventListener("mouseenter", function () {
-            this.style.transform = "translateY(-2px)";
-          });
-
-          link.addEventListener("mouseleave", function () {
-            this.style.transform = "translateY(0)";
-          });
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.style.animationDelay = "0.1s";
+            entry.target.style.animation = "fadeInUp 0.6s ease-out forwards";
+          }
         });
       });
-    </script>
-  </body>
+
+      cards.forEach((card) => {
+        observer.observe(card);
+      });
+
+      // Add hover effects to navigation
+      const navLinks = document.querySelectorAll(".nav-link");
+      navLinks.forEach((link) => {
+        link.addEventListener("mouseenter", function () {
+          this.style.transform = "translateY(-2px)";
+        });
+
+        link.addEventListener("mouseleave", function () {
+          this.style.transform = "translateY(0)";
+        });
+      });
+    });
+  </script>
+</body>
+
 </html>
